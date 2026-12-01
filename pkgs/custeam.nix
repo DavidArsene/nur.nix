@@ -24,8 +24,8 @@ let
     pname = "steam-run";
     inherit (steam-unwrapped) version;
 
-    multiArch = true;
-    includeClosures = true;
+    multiArch = true; # ! important
+    includeClosures = true; # ! important
     privateTmp = false;
 
     # https://gitlab.steamos.cloud/steamrt/steam-runtime-tools/-/blob/main/docs/distro-assumptions.md#command-line-tools
@@ -33,16 +33,14 @@ let
       pkgs:
       with pkgs;
       [
-        bash
-        coreutils
         file
         lsb-release # not documented, called from Big Picture
         pciutils # not documented, complains about lspci on startup
-        glibc_multi.bin
         usbutils # not documented, complains about lsusb on startup (needed for the 'Enter VR Mode' button to appear)
         xdg-utils # calls xdg-open occasionally
-        xz
-        zenity
+        # zenity
+
+        libcap # not documented, required by srt-bwrap
 
         # crashes on startup if it can't find libx11 locale files
         (pkgs.runCommand "xorg-locale" { } ''
@@ -63,15 +61,10 @@ let
 
         libdrm
         libgbm
-        udev
-        libudev0-shim
-        libva
+        udev # v
+        libudev0-shim # ?
+        libva # v
         vulkan-loader
-
-        # networkmanager
-        # not documented, used for network status things in Big Picture
-        # FIXME: figure out how to only build libnm?
-        libcap # not documented, required by srt-bwrap
       ]
       ++ extraLibraries pkgs;
 

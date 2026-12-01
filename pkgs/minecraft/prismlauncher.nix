@@ -1,9 +1,10 @@
 {
   addDriverRunpath,
-  gamemode,
+  glfw3-minecraft,
   kdePackages,
   lib,
   libGL,
+  libusb1,
   openal,
   pciutils,
   pipewire,
@@ -12,13 +13,15 @@
   symlinkJoin,
   udev,
   vulkan-loader,
+  wayland,
 
-  glfw-wayland,
-  azul-zing,
+  additionalLibs ? [ ],
+  additionalPrograms ? [ ],
+  jdk,
 }:
 
 symlinkJoin {
-  pname = "prismlauncher-zing";
+  pname = "prismlauncher";
   inherit (prismlauncher-unwrapped) version;
 
   paths = [ prismlauncher-unwrapped ];
@@ -41,36 +44,54 @@ symlinkJoin {
       runtimeLibs = [
         (lib.getLib stdenv.cc.cc)
         ## native versions
-        glfw-wayland
+        glfw3-minecraft
         openal
 
-        pipewire # openal
-        libGL # glfw
-        udev # oshi
-        vulkan-loader # VulkanMod's lwjgl
+        ## openal
+        # alsa-lib
+        # libjack2
+        # libpulseaudio
+        pipewire
 
-        gamemode.lib
-      ];
+        ## glfw
+        libGL
+        wayland
+        # libdecor
+        # libxkbcommon
+
+        udev # oshi
+        libusb1 # controller support
+
+        vulkan-loader # VulkanMod's lwjgl
+      ]
+      # ++ lib.optional gamemodeSupport gamemode.lib
+      ++ additionalLibs;
 
       runtimePrograms = [
-        azul-zing # instead of PRISMLAUNCHER_JAVA_PATHS for nicer path
-        pciutils # uses lspci
-      ];
+        pciutils # need lspci
+        jdk
+      ]
+      ++ additionalPrograms;
 
     in
     [
+      # "--set NIX_LAUNCHER_WRAPPER ${placeholder "out"}/bin/prismlauncher"
+      # "--prefix PRISMLAUNCHER_JAVA_PATHS : ${lib.makeSearchPath "bin/java" jdks}"
       "--set LD_LIBRARY_PATH ${addDriverRunpath.driverLink}/lib:${lib.makeLibraryPath runtimeLibs}"
       "--prefix PATH : ${lib.makeBinPath runtimePrograms}"
     ];
 
   meta = {
     inherit (prismlauncher-unwrapped.meta)
+      description
+      longDescription
       homepage
       changelog
       license
+      maintainers
       mainProgram
       ;
-    description = "Prism Launcher configured with Zing JVM and patched GLFW";
+    identifiers = { inherit (prismlauncher-unwrapped.meta.identifiers) cpeParts; };
     platforms = [ "x86_64-linux" ];
   };
 }

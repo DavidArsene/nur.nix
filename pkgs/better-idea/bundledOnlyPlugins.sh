@@ -35,7 +35,7 @@ ESSENTIAL=(
 	'com.intellij.modules.json'
 	# 'com.intellij.modules.jcef'
 	'com.intellij.properties' # needed by Groovy
-	'java-aetherDependencyResolver-plugin'
+	'intellij.java.aetherDependencyResolver.plugin'
 )
 
 INFO_JSON=
@@ -72,7 +72,7 @@ first(
 		local url="$MAVEN_BASE/$code/$code/maven-metadata.xml"
 		version="$(xh -F "$url" | yq -p xml .metadata.versioning.latest)"
 		# TODO: filter for latest non candidate version
-		version="263.3889.65-EAP"
+		version="263.8311.30-EAP"
 
 		version="${version%-CANDIDATE}"
 		version="${version%-SNAPSHOT}"

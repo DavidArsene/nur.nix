@@ -41,13 +41,13 @@ stdenv.mkDerivation rec {
 
   #! NOTE: Cannot be used without the wrapper!
   pname = "idea-unwrapped";
-  version = "263.3889.65";
+  version = "263.8311.30";
 
   dontUnpack = true;
   src = fetchurl {
     # version for releases, buildNumber for EAPs
     url = "https://download.jetbrains.com/idea/idea-${version}.tar.gz";
-    hash = "sha256-hhy+02ao9+3+PQNQ50YBfUYJ1DibgyiVc2HCIu8HAO8=";
+    hash = "sha256-Hrjxm2kz7ab+5bNcKCECm97f/a0d82R1Th6biOLvTPw=";
   };
 
   nativeBuildInputs = [ autoPatchelfHook ];

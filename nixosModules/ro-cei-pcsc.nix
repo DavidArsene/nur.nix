@@ -1,4 +1,4 @@
-{ self, pkgs, ... }:
+{ pkgs, ... }:
 
 #!
 #! Pentru suport Firefox/Chrome:
@@ -13,14 +13,7 @@
 #!
 
 {
-  services.pcscd = {
-    enable = true;
-    extraArgs = [
-      "--info"
-      "--reader-name-no-serial"
-      "--reader-name-no-interface"
-    ];
-  };
+  # TODO: imports = [ ..././smartcard.nix ];
 
   # FIXME: uses hardcoded opensc-pkcs11.so
   # security.pam.p11.enable = true;
@@ -28,9 +21,6 @@
 
   environment.systemPackages = with pkgs; [
     # self.packages.idplugmanager-ro-cei
-    nss_latest.tools # modutil
-    opensc
-    pcsc-tools # pcsc_scan
     # piv-agent
   ];
 
